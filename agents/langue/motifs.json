@@ -1,0 +1,27 @@
+{
+  "_lisezmoi": "Expressions cherchées par agents/langue/lib/regles.mjs. « motif » est une expression régulière (sans casse). Niveau « faute » : à corriger avant de montrer le brouillon. Niveau « a-voir » : à relire, l'Auteur ou le rédacteur tranche. N'ajouter un calque que s'il vient de LANGUE.md (faute relevée ou règle écrite) ou d'une source citée.",
+  "motifs": [
+    { "id": "calque", "niveau": "faute", "motif": "\\bfai(t|re|s|sait|saient|sons|tes|ront|ra)\\s+(du\\s+)?sens\\b", "conseil": "« faire sens » est un calque : « avoir du sens »" },
+    { "id": "calque", "niveau": "faute", "motif": "\\bbasée?s?\\s+sur\\b", "conseil": "« basé sur » : « fondé sur » ou « d'après »" },
+    { "id": "calque", "niveau": "faute", "motif": "\\badress\\w+\\s+(un|une|le|la|les|des|ce|cette|ces)\\s+(problème|sujet|enjeu|question|besoin|risque|point)s?\\b", "conseil": "« adresser un problème » : « traiter un problème »" },
+    { "id": "calque", "niveau": "faute", "motif": "\\bsupport(e|ent|er|ait|era)\\s+(le|la|les|un|une|des|ce|ces)\\s+(format|fichier|langue|langage|modèle|protocole|navigateur)s?\\b", "conseil": "« supporter » un format : « prendre en charge »" },
+    { "id": "calque", "niveau": "faute", "motif": "\\bdéfinitivement\\b", "conseil": "« définitivement » ne veut pas dire « definitely » : « vraiment », « sans aucun doute »" },
+    { "id": "calque", "niveau": "faute", "motif": "\\bma lecture\\b", "conseil": "« ma lecture » est un calque de « my read » : « pour moi », « à mon avis », « je pense que »" },
+    { "id": "calque", "niveau": "faute", "motif": "\\bpr(is|endre|end|ends|enons|ennent)\\s+pour\\s+acquis", "conseil": "« prendre pour acquis » : « tenir pour acquis » (OQLF)" },
+    { "id": "calque", "niveau": "faute", "motif": "\\b(est|sont|suis|es|était|étaient|être)\\s+en\\s+charge\\s+de\\b", "conseil": "« être en charge de » : « être chargé de », « s'occuper de » (OQLF)" },
+    { "id": "nom-de-modele", "niveau": "faute", "motif": "(?<![\\p{L}])([Ll]'|[Ll]e\\s|[Dd]u\\s|[Uu]n\\s|[Aa]u\\s)(Opus|Sonnet|Haiku|Gemini)(?![\\p{L}])", "casse": true, "conseil": "un nom de modèle ne s'emploie pas seul avec un article : « le modèle Opus »" },
+    { "id": "negation", "niveau": "faute", "motif": "\\b(c'est|c'était|j'ai|y a|il faut|je sais|je peux|tu peux|on peut|je vois|je crois|j'arrive)\\s+pas\\b", "conseil": "négation complète à l'écrit : « ne... pas »" },
+
+    { "id": "registre", "niveau": "a-voir", "motif": "\\bafin (de|d'|que|qu')", "conseil": "mot de rapport : « pour »" },
+    { "id": "registre", "niveau": "a-voir", "motif": "\\b(néanmoins|toutefois)\\b", "conseil": "mot de rapport : « mais », « sauf que », « pourtant »" },
+    { "id": "registre", "niveau": "a-voir", "motif": "\\b(en outre|par ailleurs)\\b", "conseil": "mot de rapport : « et », « aussi »" },
+    { "id": "registre", "niveau": "a-voir", "motif": "\\b(au sein (de|d'|du|des)|dans le cadre (de|d'|du|des))", "conseil": "mot de rapport : « dans », « chez », « pour »" },
+    { "id": "registre", "niveau": "a-voir", "motif": "\\b(il convient de|force est de constater|notons que|il est important de noter)\\b", "conseil": "formule creuse : dire la chose directement" },
+    { "id": "registre", "niveau": "a-voir", "motif": "\\b(procéd\\w+ à|effectu\\w+ (un|une|des|le|la))\\b", "conseil": "le verbe plutôt que le nom : « j'ai installé », pas « j'ai procédé à l'installation »" },
+
+    { "id": "tic", "niveau": "a-voir", "motif": "\\bce n'est pas\\s[^.?!\\n]{1,80}[,;:]\\s*(c'est|mais)\\b", "conseil": "« ce n'est pas X, c'est Y » : affirmer Y, puis le prouver" },
+    { "id": "tic", "niveau": "a-voir", "motif": "\\bpas seulement\\b[^.?!\\n]{1,80}\\bmais\\b", "conseil": "« pas seulement X, mais Y » : dire Y directement" },
+    { "id": "tic", "niveau": "a-voir", "motif": "(dans un monde où|à l'ère (de|du|des))", "conseil": "ouverture passe-partout : commencer par le fait daté" },
+    { "id": "tic", "niveau": "a-voir", "motif": "\\bvoici (comment|pourquoi|ce que)\\b", "conseil": "annonce « voici comment » : donner la chose sans l'annoncer" }
+  ]
+}

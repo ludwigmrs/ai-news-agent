@@ -1,0 +1,127 @@
+# Agent de veille : toutes les 2 heures. Fonctionnement : README.md.
+# L'état (éléments déjà vus, santé des sources) vit sur la branche « veille-state ».
+name: Veille rapide
+
+on:
+  schedule:
+    - cron: '7 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Test : ne rien écrire dans Trello ni Telegram'
+        type: boolean
+        default: false
+      replay_hours:
+        description: 'Test : retraiter les éléments des N dernières heures (0 = non)'
+        type: number
+        default: 0
+      auto:
+        description: 'Lancement automatique : sauté si un passage a déjà eu lieu depuis moins de 90 min'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: veille
+  cancel-in-progress: false
+
+jobs:
+  # Deux déclencheurs peuvent lancer la veille : le cron GitHub (souvent sauté) et la tâche du PC
+  # (agents/veille/declencheur.ps1).
+  # Un lancement automatique ne fait rien si un passage plus ancien a démarré depuis moins de 90 min.
+  # Un lancement à la main (essai, rejeu) passe toujours.
+  # Un lancement sauté s'annule lui-même : il apparaît « annulé » (gris) et ne compte pas comme un passage.
+  garde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    outputs:
+      sauter: ${{ steps.recent.outputs.sauter }}
+    steps:
+      - name: Passage récent ?
+        id: recent
+        if: ${{ github.event_name == 'schedule' || inputs.auto == true }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          depuis=$(date -u -d '90 minutes ago' +%FT%TZ)
+          # Seuls les passages plus anciens que celui-ci comptent : deux lancements simultanés ne s'annulent pas l'un l'autre.
+          runs=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/veille.yml/runs?created=%3E${depuis}&per_page=50" \
+            --jq ".workflow_runs[] | select(.id < ${GITHUB_RUN_ID} and .conclusion != \"cancelled\") | \"\(.id) \(.status)\"")
+          n=0
+          while read -r id status; do
+            [ -n "${id}" ] || continue
+            if [ "${status}" != "completed" ]; then n=$((n + 1)); continue; fi
+            # Un passage terminé ne compte que si son job « veille » a vraiment tourné
+            # (un lancement sauté dont l'annulation aurait échoué ne bloque pas les suivants).
+            fait=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${id}/jobs" \
+              --jq '[.jobs[] | select(.name == "veille" and .conclusion != "skipped" and .conclusion != "cancelled")] | length')
+            if [ "${fait}" -gt 0 ]; then n=$((n + 1)); fi
+          done <<< "${runs}"
+          echo "Passages réels depuis ${depuis} : ${n}"
+          if [ "${n}" -gt 0 ]; then
+            echo "sauter=true" >> "$GITHUB_OUTPUT"
+            # Annulation pour l'affichage seulement (gris au lieu de vert) : un échec ici est sans effet.
+            gh run cancel "${GITHUB_RUN_ID}" --repo "${GITHUB_REPOSITORY}" && sleep 30 || true
+          fi
+
+  veille:
+    needs: garde
+    # Si le garde lui-même tombe en panne, la veille tourne quand même.
+    if: ${{ !cancelled() && needs.garde.outputs.sauter != 'true' }}
+    runs-on: ubuntu-latest
+    # 25 min : chaque brouillon peut coûter 3 appels (rédaction, relecture, correction).
+    timeout-minutes: 25
+    steps:
+      # Le jeton n'est pas laissé dans .git/config : le modèle lit du contenu web
+      # et ne doit pas pouvoir le trouver. Seules les étapes git le reçoivent.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Récupérer l'état
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "veille-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch --depth 1 "$REMOTE" veille-state 2>/dev/null; then
+            git worktree add .state FETCH_HEAD
+            git -C .state switch -c veille-state
+          else
+            git worktree add --orphan -b veille-state .state
+          fi
+
+      - name: Lancer la veille
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+          TRELLO_TOKEN: ${{ secrets.TRELLO_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          EMPLOYER_NAME: ${{ secrets.EMPLOYER_NAME }}
+          TRELLO_BOARD: ${{ vars.TRELLO_BOARD }}
+          ALERTS_ENABLED: ${{ vars.ALERTS_ENABLED }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          REPLAY_HOURS: ${{ inputs.replay_hours || 0 }}
+          STATE_DIR: ${{ github.workspace }}/.state
+        run: node agents/veille/run.mjs
+
+
+      - name: Sauvegarder l'état
+        if: ${{ always() && inputs.dry_run != true }}
+        # Un seul commit, remplacé à chaque passage : la branche ne grossit pas.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd .state
+          [ -f veille.json ] || exit 0
+          git checkout -q --orphan snapshot
+          git add -A
+          git commit -q -m "état veille $(date -u +%FT%TZ)"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:veille-state
+

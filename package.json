@@ -1,0 +1,14 @@
+{
+  "name": "veille-ia-agent",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent de veille IA : lit ~20 sources toutes les 2 h, trie avec Claude, rédige des brouillons X sourcés et relus dans Trello, alerte sur Telegram.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

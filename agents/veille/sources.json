@@ -1,0 +1,21 @@
+[
+  {"id":"anthropic","name":"Anthropic News","category":"officiel","type":"html","url":"https://www.anthropic.com/news","base":"https://www.anthropic.com","linkPattern":"^(https://www\\.anthropic\\.com)?/news/(?!announcements$|features$|product$|policy$|research$)[a-z0-9-]+$"},
+  {"id":"openai","name":"OpenAI News","category":"officiel","type":"feed","url":"https://openai.com/news/rss.xml"},
+  {"id":"deepmind","name":"Google DeepMind","category":"officiel","type":"feed","url":"https://deepmind.google/blog/rss.xml"},
+  {"id":"google-ai","name":"Google AI (Gemini)","category":"officiel","type":"feed","url":"https://blog.google/technology/ai/rss/"},
+  {"id":"meta-ai","name":"Meta AI","category":"officiel","type":"html","url":"https://ai.meta.com/blog/","base":"https://ai.meta.com","linkPattern":"^(https://ai\\.meta\\.com)?/blog/[a-z0-9-]+/?$"},
+  {"id":"mistral","name":"Mistral AI","category":"officiel","type":"feed","url":"https://mistral.ai/news/rss"},
+  {"id":"huggingface","name":"Hugging Face","category":"officiel","type":"feed","url":"https://huggingface.co/blog/feed.xml"},
+  {"id":"claude-code","name":"Claude Code (versions)","category":"officiel","type":"feed","url":"https://github.com/anthropics/claude-code/releases.atom"},
+  {"id":"codex","name":"OpenAI Codex (versions)","category":"officiel","type":"feed","url":"https://github.com/openai/codex/releases.atom"},
+  {"id":"testingcatalog","name":"TestingCatalog","category":"fuite","type":"feed","url":"https://www.testingcatalog.com/rss/"},
+  {"id":"hackernews","name":"Hacker News (une)","category":"fuite","type":"hn","url":"https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=40"},
+  {"id":"simonw","name":"Simon Willison","category":"personnalite","type":"feed","url":"https://simonwillison.net/atom/everything/"},
+  {"id":"latentspace","name":"Latent Space","category":"personnalite","type":"feed","url":"https://www.latent.space/feed"},
+  {"id":"mollick","name":"Ethan Mollick","category":"personnalite","type":"feed","url":"https://www.oneusefulthing.org/feed"},
+  {"id":"aihero","name":"Matt Pocock (AI Hero)","category":"personnalite","type":"feed","url":"https://www.aihero.dev/rss.xml"},
+  {"id":"mattpocock-yt","name":"Matt Pocock (YouTube)","category":"personnalite","type":"feed","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCswG6FSbgZjbWtdf_hMLaow"},
+  {"id":"karpathy-yt","name":"Andrej Karpathy (YouTube)","category":"personnalite","type":"feed","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCXUPKJO5MZQN11PqgIvyuvQ"},
+  {"id":"underscore","name":"Underscore_ (YouTube)","category":"fr","type":"feed","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCWedHS9qKebauVIK2J7383g"},
+  {"id":"defendintelligence","name":"Defend Intelligence (YouTube)","category":"fr","type":"feed","url":"https://www.youtube.com/feeds/videos.xml?channel_id=UCnEHCrot2HkySxMTmDPhZyg"}
+]
