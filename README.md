@@ -74,7 +74,8 @@ GitHub saute parfois les crons des petits dépôts : [`declencheur.ps1`](agents/
 
 ## Voir aussi
 
-[synthese-linkedin-agent](https://github.com/ludwigmrs/synthese-linkedin-agent) : l'agent qui fait la synthèse de la semaine et propose des posts LinkedIn à partir de cette veille.
+- [synthese-linkedin-agent](https://github.com/ludwigmrs/synthese-linkedin-agent) : l'agent qui fait la synthèse de la semaine et propose des posts LinkedIn à partir de cette veille.
+- [x-analytics-agent](https://github.com/ludwigmrs/x-analytics-agent) : l'analyse des statistiques X, sans API (résumé et post-mortem).
 
 ## Licence
 
