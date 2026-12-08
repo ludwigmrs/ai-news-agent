@@ -1,82 +1,81 @@
-# Agent de veille IA
+# AI news-watch agent
 
-Un agent qui lit l'actualité de l'IA toutes les 2 heures et trie ce qui compte avec Claude. Il prépare des brouillons de posts X sourcés dans un tableau Trello et prévient sur Telegram quand une info urgente tombe. **Il ne publie jamais rien seul** : chaque brouillon est relu et publié par un humain.
+An agent that reads AI news every 2 hours and uses Claude to sort out what matters. It prepares sourced X post drafts in a Trello board and sends a Telegram alert when urgent news breaks. **It never publishes anything on its own**: every draft is reviewed and posted by a human.
 
-*An AI news-watch agent: reads ~20 feeds every 2 hours, triages with Claude Haiku, drafts fact-checked X posts into Trello, alerts on Telegram. Never publishes on its own.*
+Extracted from my personal content production tool, where it has been running daily since November 2026. This version keeps only the mechanics: my voice, my data and my credentials are not included.
 
-Extrait de mon outil personnel de production de contenu, où il tourne chaque jour depuis novembre 2026. Cette version ne garde que le fonctionnement : ma voix, mes données et mes identifiants n'y sont pas.
-
-## Ce qu'il fait
+## What it does
 
 ```mermaid
 flowchart LR
-    A[19 sources<br/>RSS, pages HTML,<br/>Hacker News] --> B[Nouveautés<br/>déjà vues écartées]
-    B --> C[Tri par Claude Haiku<br/>urgent / notable / ignoré]
-    C -->|urgent| D[Alerte Telegram]
-    C -->|urgent ou notable| E[Lecture des articles]
-    E --> F[Brouillon X<br/>2 variantes + fil]
-    F --> G[Relecture des faits<br/>par un 2e appel]
-    G -->|défaut| F
-    G --> H[Carte Trello<br/>« À relire »]
-    H --> I[Un humain relit,<br/>corrige, publie]
+    A[19 sources<br/>RSS, HTML pages,<br/>Hacker News] --> B[New items<br/>already seen dropped]
+    B --> C[Triage by Claude Haiku<br/>urgent / notable / ignored]
+    C -->|urgent| D[Telegram alert]
+    C -->|urgent or notable| E[Read full articles]
+    E --> F[X draft<br/>2 variants + thread]
+    F --> G[Fact-check<br/>by a 2nd call]
+    G -->|issue| F
+    G --> H["Trello card<br/>À relire (to review)"]
+    H --> I[A human reviews,<br/>edits, publishes]
 ```
 
-À chaque passage :
+On each run:
 
-1. **Lecture** de 19 sources (laboratoires d'IA, notes de version de Claude Code et Codex, Hacker News, blogs et chaînes YouTube de personnalités). La liste est dans [`agents/veille/sources.json`](agents/veille/sources.json).
-2. **Tri** des nouveautés par Claude Haiku : « urgent » (nouveau modèle de premier plan, grosse mise à jour, panne majeure), « notable » (noté de 1 à 5) ou « ignoré ». Les articles qui parlent du même événement sont regroupés.
-3. **Rédaction** de brouillons X à partir du texte complet des articles : une variante factuelle, une variante avis, et un fil pour les infos urgentes.
-4. **Relecture des faits** : un second appel relève chaque chiffre, nom ou citation absent des sources. Le brouillon est corrigé, et les défauts restants sont écrits sur la carte.
-5. **Rédaction et réécriture à la demande** : l'étiquette « Rédiger » ou « Réécrire » posée sur une carte Trello relance l'agent au passage suivant. L'ancienne version est gardée en commentaire.
-6. **Post de fond** : sans actu urgente depuis 24 h, l'agent cherche une source sur un thème de la colonne « Idées » et propose un post.
+1. **Reading** 19 sources (AI labs, Claude Code and Codex release notes, Hacker News, blogs and YouTube channels of well-known people). The list lives in [`agents/veille/sources.json`](agents/veille/sources.json).
+2. **Triage** of new items by Claude Haiku: "urgent" (new frontier model, major update, major outage), "notable" (scored 1 to 5) or "ignored". Articles about the same event are grouped together.
+3. **Drafting** X posts from the full text of the articles: a factual variant, an opinion variant, and a thread for urgent news.
+4. **Fact-check**: a second call flags every number, name or quote not found in the sources. The draft is corrected, and any remaining issues are written on the card.
+5. **Drafting and rewriting on demand**: putting the "Rédiger" (draft) or "Réécrire" (rewrite) label on a Trello card triggers the agent on the next run. The previous version is kept as a comment.
+6. **Evergreen post**: with no urgent news for 24 hours, the agent looks for a source on a topic from the "Idées" (ideas) column and suggests a post.
 
-## Les garde-fous
+## Safeguards
 
-- **Aucun fait inventé.** Le modèle n'a droit qu'aux faits présents dans les sources, et un second appel le vérifie. Les liens des sources sont repris par le code : le modèle ne peut pas en ajouter.
-- **Contenu web traité comme une donnée.** Les articles peuvent contenir des instructions piégées (injection de prompt). Claude tourne donc dans un dossier temporaire vide, sans accès aux fichiers, avec la seule liste d'outils nécessaire et sans aucun secret à part son propre jeton ([`services.mjs`](agents/veille/lib/services.mjs)). Dans GitHub Actions, le jeton git n'est pas laissé sur le disque.
-- **Flux piégés.** La taille de ce qui est lu est plafonnée et l'analyse se fait en temps linéaire : un flux malveillant ne peut pas bloquer la veille.
-- **Quota.** Si la limite d'usage de Claude est atteinte, le passage s'arrête proprement et reprend au suivant, sans rien perdre.
-- **Lignes rouges.** Les noms listés dans `EMPLOYER_NAME` sont écartés dès la lecture. La politique est exclue au tri.
-- **Sources en panne.** Après 6 échecs de suite, une alerte part sur Telegram. Une autre part quand la source revient.
+- **No made-up facts.** The model may only use facts found in the sources, and a second call checks it. Source links are inserted by the code: the model cannot add any.
+- **Web content treated as data.** Articles may contain hidden instructions (prompt injection). So Claude runs in an empty temporary folder, with no file access, only the tools it needs and no secret other than its own token ([`services.mjs`](agents/veille/lib/services.mjs)). In GitHub Actions, the git token is not left on disk.
+- **Malicious feeds.** The size of what is read is capped and parsing runs in linear time: a hostile feed cannot stall the agent.
+- **Quota.** If Claude's usage limit is reached, the run stops cleanly and resumes on the next one, with nothing lost.
+- **Red lines.** Names listed in `EMPLOYER_NAME` are dropped at read time. Politics is excluded at triage.
+- **Broken sources.** After 6 failures in a row, a Telegram alert is sent. Another one is sent when the source comes back.
 
-## Organisation du code
+## Code layout
 
-| Fichier | Rôle |
+| File | Role |
 |---|---|
-| [`agents/veille/run.mjs`](agents/veille/run.mjs) | Un passage complet, étape par étape |
-| [`agents/veille/lib/feeds.mjs`](agents/veille/lib/feeds.mjs) | Lecture des flux RSS/Atom, des pages HTML et de Hacker News, sans dépendance |
-| [`agents/veille/lib/logic.mjs`](agents/veille/lib/logic.mjs) | Logique pure : état, regroupement, contrôles des brouillons, rendu des cartes |
-| [`agents/veille/lib/passage.mjs`](agents/veille/lib/passage.mjs) | Boucles de rédaction et de relecture, services passés en paramètres (testables sans réseau) |
-| [`agents/veille/lib/prompts.mjs`](agents/veille/lib/prompts.mjs) | Consignes envoyées au modèle |
-| [`agents/veille/lib/services.mjs`](agents/veille/lib/services.mjs) | Claude (via le CLI Claude Code), Trello, Telegram |
-| [`agents/synthese/lib/relecture.mjs`](agents/synthese/lib/relecture.mjs) | Correcteur de français des brouillons |
-| [`.github/workflows/veille.yml`](.github/workflows/veille.yml) | Lancement toutes les 2 h, état gardé sur une branche `veille-state` |
+| [`agents/veille/run.mjs`](agents/veille/run.mjs) | One full run, step by step |
+| [`agents/veille/lib/feeds.mjs`](agents/veille/lib/feeds.mjs) | Reads RSS/Atom feeds, HTML pages and Hacker News, no dependencies |
+| [`agents/veille/lib/logic.mjs`](agents/veille/lib/logic.mjs) | Pure logic: state, grouping, draft checks, card rendering |
+| [`agents/veille/lib/passage.mjs`](agents/veille/lib/passage.mjs) | Drafting and fact-check loops, services passed as parameters (testable without network) |
+| [`agents/veille/lib/prompts.mjs`](agents/veille/lib/prompts.mjs) | Instructions sent to the model |
+| [`agents/veille/lib/services.mjs`](agents/veille/lib/services.mjs) | Claude (via the Claude Code CLI), Trello, Telegram |
+| [`agents/synthese/lib/relecture.mjs`](agents/synthese/lib/relecture.mjs) | French proofreader for drafts |
+| [`.github/workflows/veille.yml`](.github/workflows/veille.yml) | Runs every 2 hours, state kept on a `veille-state` branch |
 
-JavaScript (Node 20+), **aucune dépendance npm**. 75 tests : `npm test`.
+JavaScript (Node 20+), **no npm dependencies**. 75 tests: `npm test`.
 
-## L'installer chez toi
+## Set it up yourself
 
-1. Fais un fork du dépôt.
-2. Remplis [`VOICE.md`](VOICE.md) (ta voix) et [`examples/post-reference-01.md`](examples/post-reference-01.md) (un de tes posts réussis). Adapte [`sources.json`](agents/veille/sources.json) si tu veux.
-3. Crée un tableau Trello avec les colonnes « Idées de sujets », « À relire », « Prêt », « Publié ». Les étiquettes sont créées par l'agent.
-4. Dans *Settings → Secrets and variables → Actions* du dépôt, ajoute les secrets listés dans [`.env.example`](.env.example) et la variable `TRELLO_BOARD`.
-5. Lance le workflow « Veille rapide » à la main avec `dry_run` coché pour un essai. Le premier vrai passage mémorise l'existant sans rien rédiger.
+1. Fork the repository.
+2. Fill in [`VOICE.md`](VOICE.md) (your voice) and [`examples/post-reference-01.md`](examples/post-reference-01.md) (one of your successful posts). Adapt [`sources.json`](agents/veille/sources.json) if you like.
+3. Create a Trello board with the columns "Idées de sujets", "À relire", "Prêt", "Publié" (topic ideas, to review, ready, published). The column names are used by the code as-is. Labels are created by the agent.
+4. In the repository's *Settings → Secrets and variables → Actions*, add the secrets listed in [`.env.example`](.env.example) and the `TRELLO_BOARD` variable.
+5. Run the "Veille rapide" workflow manually with `dry_run` checked for a test. The first real run records what already exists without drafting anything.
 
-Pour un essai en local : copie `.env.example` en `.env`, puis `node --env-file=.env agents/veille/run.mjs` (avec `DRY_RUN=true`, rien n'est écrit).
+To try it locally: copy `.env.example` to `.env`, then run `node --env-file=.env agents/veille/run.mjs` (with `DRY_RUN=true`, nothing is written).
 
-GitHub saute parfois les crons des petits dépôts : [`declencheur.ps1`](agents/veille/declencheur.ps1) relance la veille depuis un PC Windows si aucun passage n'a eu lieu depuis 90 minutes.
+GitHub sometimes skips cron jobs on small repositories: [`declencheur.ps1`](agents/veille/declencheur.ps1) restarts the agent from a Windows PC if no run has happened in the last 90 minutes.
 
-## Limites
+## Limitations
 
-- Le tri et la rédaction dépendent du modèle : un brouillon peut rester imprécis. C'est pour ça que rien ne part sans relecture humaine.
-- La relecture des faits ne voit que les sources lues. Une page illisible est signalée sur la carte (« Source non relue »).
-- Les comptes X ne sont pas lus (pas d'API ni de scraping) : la veille suit les blogs et les chaînes des mêmes personnes.
+- Triage and drafting depend on the model: a draft may still be inaccurate. That is why nothing goes out without human review.
+- The fact-check only sees the sources that were read. An unreadable page is flagged on the card ("Source non relue", source not checked).
+- X accounts are not read (no API, no scraping): the agent follows the blogs and channels of the same people instead.
+- Drafts are written in French (the proofreader is French-only).
 
-## Voir aussi
+## See also
 
-- [synthese-linkedin-agent](https://github.com/ludwigmrs/synthese-linkedin-agent) : l'agent qui fait la synthèse de la semaine et propose des posts LinkedIn à partir de cette veille.
-- [x-analytics-agent](https://github.com/ludwigmrs/x-analytics-agent) : l'analyse des statistiques X, sans API (résumé et post-mortem).
+- [synthese-linkedin-agent](https://github.com/ludwigmrs/synthese-linkedin-agent): the agent that writes the weekly digest and suggests LinkedIn posts based on this news watch.
+- [x-analytics-agent](https://github.com/ludwigmrs/x-analytics-agent): X analytics without the API (summary and post-mortem).
 
-## Licence
+## License
 
 MIT
