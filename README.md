@@ -73,7 +73,7 @@ GitHub sometimes skips cron jobs on small repositories: [`declencheur.ps1`](agen
 
 ## See also
 
-- [synthese-linkedin-agent](https://github.com/ludwigmrs/synthese-linkedin-agent): the agent that writes the weekly digest and suggests LinkedIn posts based on this news watch.
+- [linkedin-digest-agent](https://github.com/ludwigmrs/linkedin-digest-agent): the agent that writes the weekly digest and suggests LinkedIn posts based on this news watch.
 - [x-analytics-agent](https://github.com/ludwigmrs/x-analytics-agent): X analytics without the API (summary and post-mortem).
 
 ## License
